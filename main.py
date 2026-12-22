@@ -1,3 +1,4 @@
+# Quote collection API code:
 from fastapi import FastAPI, Depends, HTTPException
 from sqlmodel import Session, select
 from contextlib import asynccontextmanager
