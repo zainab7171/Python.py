@@ -111,3 +111,50 @@ def explain(quote_id: int, session: Session = Depends(get_session)):
         quote_text=quote.quote_text,
         explanation=explanation,
     )
+# AI-BASED CUSTOMER SUPPORT TICKET CLASSSIFICATION SYSTEM:
+from langchain_core.prompts import PromptTemplate
+from langchain_groq import ChatGroq
+from dotenv import load_dotenv
+load_dotenv()
+
+llm = ChatGroq(
+model="openai/gpt-oss-120b",
+temperature = 0
+)
+ticket_classification = PromptTemplate(
+    input_variables=["ticket"],
+template = """
+You are a customer support ticket classifier.
+
+Classify the ticket into exactly ONE category.
+
+Categories:
+
+- Billing: payments, refunds, invoices, subscription charges.
+- Technical issue: bugs, crashes, errors, app not working.
+- Account Access: login problems, password reset, account locked, authentication issues.
+- General inquiry: questions about features, profile settings, product information, or anything that does not fit the above categories.
+
+Ticket:
+{ticket}
+
+Return only JSON.
+
+{{
+  "category": "<category>"
+}}
+"""
+)
+chain = ticket_classification|llm
+tickets = [
+     "I was charged twice for my subscription.",
+    "The app crashes when I open it.",
+    "I cannot log into my account.",
+    "How do I update my profile?"
+]
+for ticket in  tickets:
+    response = chain.invoke({"ticket":ticket})
+    print("Ticket:")
+    print(ticket)
+    print("classification:")
+    print(response.content)
